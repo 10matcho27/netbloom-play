@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Netbloom</title>
+    <script type="module" crossorigin src="./assets/index-Bn0ovck3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-VSXsZqDR.css">
+  </head>
+  <body>
+    <!-- ドット絵の記号（Main.dc.html の symbol）。一時停止・地球儀・平面地図・乗っ取りの旗（15回目）・
+         成長の鍵の買えるときの上向きの印（hud.ts が #hp-up を使う。手札の絵から外れたのでここに置く） -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="hp-up" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M7 2h2v1h-2zM6 3h4v1h-4zM5 4h2v1h-2zM9 4h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM3 6h2v1h-2zM11 6h2v1h-2zM7 8h2v1h-2zM6 9h4v1h-4zM5 10h2v1h-2zM9 10h2v1h-2zM4 11h2v1h-2zM10 11h2v1h-2zM3 12h2v1h-2zM11 12h2v1h-2z"/></symbol>
+      <symbol id="ui-takeover" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M1 1h2v1h-2zM1 2h13v1h-13zM1 3h14v1h-14zM1 4h14v1h-14zM1 5h11v1h-11zM1 6h9v1h-9zM1 7h11v1h-11zM1 8h14v1h-14zM1 9h14v1h-14zM1 10h2v1h-2zM1 11h2v1h-2zM1 12h2v1h-2zM1 13h2v1h-2zM0 14h4v1h-4zM0 15h4v1h-4z"/></symbol>
+      <symbol id="ui-pause" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M3 2h4v12h-4zM9 2h4v12h-4z"/></symbol>
+      <symbol id="ui-globe" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M5 1h6v1h-6zM3 2h2v1h-2zM7 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM1 6h14v1h-14zM1 7h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM1 9h14v1h-14zM1 10h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM13 11h1v1h-1zM3 12h2v1h-2zM7 12h2v1h-2zM11 12h2v1h-2zM5 13h6v1h-6z"/></symbol>
+      <symbol id="ui-map" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M1 2h14v1h-14zM1 3h1v8h-1zM6 3h1v8h-1zM10 3h1v8h-1zM14 3h1v8h-1zM1 11h14v1h-14z"/></symbol>
+      <!-- スマホの地図の「全体」の鍵（11回目）：四隅のかぎと真ん中の点 -->
+      <symbol id="ui-fit" viewBox="0 0 16 16"><path fill="currentColor" shape-rendering="crispEdges" d="M1 1h4v1h-4zM1 2h1v3h-1zM11 1h4v1h-4zM14 2h1v3h-1zM1 11h1v3h-1zM1 14h4v1h-4zM14 11h1v3h-1zM11 14h4v1h-4zM7 7h2v2h-2z"/></symbol>
+    </svg>
+    <div id="app">
+      <header id="hud">
+        <div class="g inf" id="inf-gauge">
+          <div class="r">
+            <span class="lb" id="inf-label">感染</span><span class="big" id="inf-pct">0.0%</span><span class="sm" id="inf-cities">0都市</span>
+            <span class="end flat" id="inf-end"><span class="ar" id="inf-arrow">▲</span><span class="dl" id="inf-delta"></span><span class="sm" id="inf-per" hidden>/10秒</span></span>
+          </div>
+          <div class="bar"><span class="fill" id="inf-fill"></span><span class="tick" id="bloom-tick"></span><span class="tl" id="bloom-tick-label">乗っ取り 50%</span></div>
+          <!-- 押せる間は「いま始めると」の見込み、乗っ取り中は乗っ取りの進み（hud.ts が中身を切り替える） -->
+          <div class="bl" id="bloom-line" hidden>
+            <svg class="px16" aria-hidden="true"><use href="#ui-takeover"/></svg>
+            <span class="lb" id="bl-label"></span><span class="v" id="bl-pct"></span><span class="bb" id="bl-bar"><i id="bl-fill"></i></span>
+            <span class="eta"><span id="bl-eta-label">完了まで</span><span class="ato" id="bl-ato"> あと</span> <b id="bl-eta"></b></span>
+            <span class="ke" id="bl-ke"><span id="bl-ke-label">バレるまで</span> <b id="bl-ke-sec"></b></span>
+          </div>
+        </div>
+        <!-- 2本目のバー：潜伏の段は検知、発見された後は K.の追跡（hud.ts が hidden を切り替える） -->
+        <div class="g ntc" id="ntc-gauge">
+          <div class="r">
+            <span class="lb" id="ntc-label">検知</span><span class="big" id="ntc-pct">0%</span>
+            <span class="end"><span class="ar" id="ntc-arrow">▲</span><span class="dl" id="ntc-delta"></span><span class="sm" id="ntc-per" hidden>/10秒</span></span>
+          </div>
+          <div class="bar"><span class="fill" id="ntc-fill"></span><span class="tick"></span><span class="tl end-l" id="ntc-end-label">発見される</span></div>
+        </div>
+        <div class="g trc" id="trc-gauge" hidden>
+          <div class="r">
+            <span class="lb" id="trace-label">K.の追跡</span><span class="big" id="trace-pct">0%</span><span class="ar" id="trace-word" hidden>▲ 接近中</span><span class="hon" id="trace-hon" hidden>本気 ×1.5</span>
+            <span class="end" id="trace-eta-box"><span class="sm" id="trace-eta-label">バレるまで あと</span><span class="sec" id="trace-eta">—</span></span>
+          </div>
+          <div class="bar"><span class="fill" id="trace-fill"></span><span class="tick"></span><span class="tl end-l" id="trace-end-label">バレる</span></div>
+        </div>
+        <!-- スマホの2本目の行（押すと世界の状況）。PC では出さない -->
+        <button type="button" id="world-row"></button>
+        <div class="res">
+          <button type="button" id="growth-key"></button>
+          <button type="button" id="bloom-btn" class="blm" disabled aria-label="乗っ取り 感染50%から"><span class="pg" id="bloom-btn-pg"></span><svg class="px16" aria-hidden="true"><use href="#ui-takeover"/></svg><b id="bloom-btn-text">乗っ取り</b><span class="s" id="bloom-btn-sub">50%から</span></button>
+          <div id="speed" class="speed">
+            <button type="button" data-speed="0" title="一時停止 (Space)" aria-label="一時停止"><svg class="px16" aria-hidden="true"><use href="#ui-pause"/></svg></button>
+            <button type="button" data-speed="1" title="1倍">1倍</button>
+            <button type="button" data-speed="2" title="2倍">2倍</button>
+          </div>
+          <!-- 音の操作の鍵と札（10回目 3.18 F。src/ui/round10/sound-control.ts が中身を作る）。スマホは hud.ts が ? と一緒に #stage-wrap へ移す -->
+          <div id="sound-key"></div>
+          <button type="button" id="help-key" class="key" aria-label="進め方" title="進め方 (?)">?</button>
+        </div>
+        <!-- スマホの上の帯の右端の速さの切り替え 44×44（11回目 speed-toggle.ts） PC では出さない -->
+        <button type="button" id="speed-tog" hidden></button>
+      </header>
+      <main id="body">
+        <section id="stage-wrap">
+          <canvas id="stage"></canvas>
+          <!-- スマホの地図の上端の知らせの行 下端の操作の帯 右下の「全体」の鍵（11回目 info-line.ts action-strip.ts） PC では出さない -->
+          <div id="info-line" hidden></div>
+          <div id="strip" hidden></div>
+          <button type="button" id="fit-key" aria-label="全体" hidden><svg class="px16" aria-hidden="true"><use href="#ui-fit"/></svg></button>
+          <div id="tabs" role="group" aria-label="表示の切り替え">
+            <button type="button" id="view-globe" data-view="globe" aria-pressed="false" aria-label="地球儀" title="地球儀"><svg class="px16" aria-hidden="true"><use href="#ui-globe"/></svg><span class="label">地球儀</span></button>
+            <button type="button" id="view-flat" data-view="flat" class="on" aria-pressed="true" aria-label="平面地図" title="平面地図"><svg class="px16" aria-hidden="true"><use href="#ui-map"/></svg><span class="label">平面地図</span></button>
+          </div>
+          <div id="rival" hidden><b>K.</b><span id="rival-text"></span></div>
+          <div id="hint" hidden>仕掛ける都市を押す</div>
+          <div id="map-tags"></div>
+          <div id="floats" aria-hidden="true"></div>
+          <!-- 世界の状況の小さな欄（3.13E）。帯・重ね表示・中央の出来事・案内はこの上に出る -->
+          <button type="button" id="world-mini"></button>
+          <!-- 地図の凡例（9回目 データセンターと電波塔。PC だけ 小さな世界の状況の右） -->
+          <div id="map-legend" hidden></div>
+          <div id="banner" hidden></div>
+          <div id="overlay" hidden></div>
+          <div id="goal" hidden></div>
+          <div id="event-pop" hidden></div>
+          <div id="coach" hidden></div>
+        </section>
+        <aside id="terminal">
+          <div id="term-tabs">
+            <button type="button" id="tab-log" aria-pressed="false">LOG</button>
+            <button type="button" id="tab-sns" aria-pressed="false">SNS<span class="badge" id="sns-badge" hidden></span></button>
+            <button type="button" id="tab-build">BUILD</button>
+          </div>
+          <div id="term-body">
+            <div id="voice-head" hidden></div>
+            <div id="sns-h" class="term-h"><b></b><span class="sub"></span></div>
+            <div id="log-h" class="term-h"><b></b></div>
+            <div id="terminal-log"></div>
+            <div id="sns-pane" hidden></div>
+          </div>
+          <div id="hand"></div>
+        </aside>
+      </main>
+      <!-- スマホの下のタブ（11回目 phone-tabs.ts） PC では出さない -->
+      <nav id="ptabs" hidden></nav>
+      <!-- 成長の全画面（3.13D）。開いている間は時間が止まる。#body の外に置いて重なりの文脈に閉じ込めない -->
+      <div id="build-panel" hidden></div>
+      <!-- 世界の状況の全画面（3.13E）。開いている間は時間が止まる -->
+      <div id="world-screen" hidden></div>
+      <!-- 種類を選ぶ画面（3.16 D）。局のはじめ 拠点を選ぶ前の全画面。時間はまだ動かない -->
+      <div id="flower-screen" hidden></div>
+      <!-- 記録の画面（12回目 3.21 B records-screen.ts）。種類を選ぶ画面と決着から開く 局の外の全画面。種類を選ぶ画面の後に置いて上に重ねる -->
+      <div id="records-screen" hidden></div>
+      <div id="edge-alert" hidden></div>
+      <!-- 初めての知らせ（9回目 3.17 A）。舞台と右の列に幕 上部は幕の外（--nt-top は controller が上部の下端に合わせる）。開いている間は時間が止まる -->
+      <div id="notice-host" hidden></div>
+      <!-- スマホの乗っ取りの札と一時停止の札（11回目 bloom-sheet.ts pause-sheet.ts） 下から出る 時間停止の間 -->
+      <div id="bloom-sheet" hidden></div>
+      <div id="pause-sheet" hidden></div>
+    </div>
+  </body>
+</html>
