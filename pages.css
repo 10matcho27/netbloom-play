@@ -1,5 +1,7 @@
 :root { color-scheme: dark; --bg: #03070d; --fg: #d8e4ee; --dim: #8a9aa8; --line: #1d2a36; --link: #7fd1ff; }
 * { box-sizing: border-box; }
+/* iPhone の横持ちで Safari が段落ごとに字を大きくするのを止める */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body { font: 16px/1.8 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
 main { max-width: 640px; margin: 0 auto; }
